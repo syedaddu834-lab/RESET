@@ -1,5 +1,7 @@
 # RESET Universal 1.1.0
 
+**[Open or install RESET Universal](https://syedaddu834-lab.github.io/RESET/)** — Android, iPhone and desktop.
+
 An installable, offline-capable web app (PWA) for Android, iPhone, Windows and other modern browsers. This is an additional edition, not a replacement for the existing Android APK or iOS Xcode project.
 
 ## What's included
