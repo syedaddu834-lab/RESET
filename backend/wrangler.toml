@@ -1,0 +1,13 @@
+name = "reset-reminders"
+main = "src/index.js"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+[vars]
+ALLOWED_ORIGIN = "https://YOUR-USERNAME.github.io"
+VAPID_SUBJECT = "mailto:YOUR-EMAIL@example.com"
+[[durable_objects.bindings]]
+name = "REMINDERS"
+class_name = "ReminderQueue"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ReminderQueue"]

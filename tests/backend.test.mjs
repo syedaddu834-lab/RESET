@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {sanitize} from '../backend/src/validate.js';
+const now=Date.now(),sub={endpoint:'https://fcm.googleapis.com/fcm/send/example',keys:{p256dh:'a'.repeat(87),auth:'a'.repeat(22)}};
+let scheduled={revision:1,subscription:sub,jobs:[{id:'move-1',kind:'move',at:now+25000,cutoff:now+86400000,dueAt:now+25000,fireAt:now+25000,minutes:25},{id:'bad',kind:'arbitrary',at:now,cutoff:now+60000}]};
+assert.equal(sanitize(scheduled,now).jobs.length,1);
+assert.throws(()=>sanitize({...scheduled,subscription:{...sub,endpoint:'https://localhost/admin'}},now));
+assert.throws(()=>sanitize({...scheduled,subscription:{...sub,endpoint:'https://web.push.apple.com.evil.test/'}},now));
+assert.throws(()=>sanitize({...scheduled,revision:-1},now));
+assert.equal(sanitize({...scheduled,jobs:[{...scheduled.jobs[0],at:now+90*86400000}]},now).jobs.length,0);
+assert.equal(sanitize({...scheduled,jobs:[scheduled.jobs[0],scheduled.jobs[0]]},now).jobs.length,1);
+console.log('Backend schedule validation tests passed.');

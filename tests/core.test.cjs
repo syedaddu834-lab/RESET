@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+require('../web/core.js');
+const c=ResetCore,M=c.MIN;
+let now=+new Date(2026,11,30,11,0),s=c.initial();s.started=c.key(now);
+assert.equal(c.wake(s,now),true);let first=s.movementCycle.dueAt;assert.equal(first,now+25*M);assert.equal(c.wake(s,now+M),false);
+s.movementMinutes=40;assert.equal(c.target(s.movementCycle,now+M),first);assert.equal(c.overdue(s.movementCycle,first),true);assert(c.post(s,first));assert(!c.post(s,first+1));
+assert(c.snooze(s,first+M));assert.equal(s.movementCycle.dueAt,first);assert.equal(c.target(s.movementCycle,first+M),first+6*M);assert(!c.post(s,first+2*M));assert(c.post(s,first+6*M,first,first+6*M));
+assert(c.walk(s,first+7*M,first));assert.equal(s.movementCycle.dueAt,first+47*M);assert.equal(c.stats(s,c.key(now),now).done,1);
+assert(!c.walk(s,first+8*M,first));assert(c.walk(s,first+8*M));assert.equal(c.getDay(s,c.key(now)).manualBreaks,1);
+assert.equal(c.wake(s,now+10*M),false);c.retire(s,c.midnight(now)+M);assert(!s.movementCycle);assert.equal(c.stats(s,c.key(now),c.midnight(now)+M).missed,1);
+let x=c.initial();x.started=c.key(now);assert(c.sleep(x,'00:00','08:00',now));assert.equal(c.getDay(x,c.key(now)).sleepMs,480*M);assert(c.startTimer(x,'study','SQL',now));assert(c.toggleTimer(x,now+10*M));assert(c.toggleTimer(x,now+15*M));assert(c.stopTimer(x,now+25*M));assert.equal(c.getDay(x,c.key(now)).studyMs,20*M);assert(c.manual(x,'exercise','Walk',30,now));assert.equal(c.getDay(x,c.key(now)).exerciseMs,30*M);
+x.ui.theme='blush';x.push.token='private';let raw=c.exportData(x);assert(!raw.ui&&!raw.push);let y=c.importData(raw,x);assert.equal(y.ui.theme,'blush');assert(!y.movementCycle);assert(!y.timer);
+let jobs=c.jobs(x,now);assert(jobs.some(j=>j.kind==='move'));assert(jobs.some(j=>j.kind==='rehabAM'));assert(jobs.length<49);
+assert.equal(c.interval(1),1);assert.equal(c.interval(1440),1440);assert.equal(c.interval(-1),25);assert.equal(c.interval(25.5),25);
+console.log('Core tests passed: wake, timer, snooze, stale action, rollover, sleep, sessions, custom interval, backup, reminder schedule.');
